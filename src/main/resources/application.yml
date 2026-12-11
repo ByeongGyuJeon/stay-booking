@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: stay-booking
+  profiles:
+    default: local
+  jpa:
+    open-in-view: false            # 트랜잭션 경계를 서비스 계층으로 한정
+    hibernate:
+      ddl-auto: validate           # 스키마는 Flyway만 바꾼다. 엔티티와 다르면 기동 실패
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Seoul
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:mysql://localhost:3306/stay?connectionTimeZone=Asia/Seoul&characterEncoding=UTF-8
+    username: stay
+    password: stay
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
